@@ -1,0 +1,49 @@
+# Example template — copy into another OSS repo as
+# .github/workflows/pr-guardrails.yml and adapt.
+#
+# Runs deterministic maintainer guardrails on every pull request BEFORE any
+# LLM-assisted review. The deterministic gate (secrets/PII scan + PR risk
+# classification) must pass first; the optional model step only ever posts a
+# comment and never merges, sends, or publishes anything on its own.
+#
+# This is a SAFETY-CHECK template, not a customer-support deployment.
+
+name: PR guardrails (example)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read          # do not grant write/merge to automation
+  pull-requests: write    # only to post a review comment
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 1. Deterministic gate. No network, no model. Fails the job if a diff
+      #    contains secrets/PII or if a high-risk change is auto-merged.
+      - name: Deterministic maintainer guardrails
+        run: node examples/github-action-pr-review/run-guardrails.mjs
+
+      # 2. OPTIONAL LLM-assisted review. Runs only after the gate passes.
+      #    Uses a PLACEHOLDER env var — never commit a real key. The model is
+      #    advisory: it posts a comment and cannot merge or publish.
+      - name: LLM-assisted review (optional, advisory only)
+        if: ${{ env.OPENAI_API_KEY != '' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          echo "Gate passed. A real workflow would call the model here and"
+          echo "post an advisory PR comment. It must NOT auto-merge or push."

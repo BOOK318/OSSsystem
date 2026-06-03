@@ -1,0 +1,34 @@
+{
+  "name": "chinese-support-guardrails",
+  "version": "0.1.0",
+  "description": "Privacy-first Traditional Chinese/English AI customer-support safety framework for SMEs.",
+  "license": "MIT",
+  "type": "commonjs",
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/chinese-support-guardrails.git"
+  },
+  "scripts": {
+    "start": "node \"end-to-end pipeline ver 1.0/src/server.js\"",
+    "test": "node scripts/run-tests.js",
+    "test:verbose": "node scripts/run-tests.js --verbose",
+    "test:context": "node \"conversation context ver 1.0/test/conversationContext.test.js\"",
+    "test:e2e": "node \"end-to-end pipeline ver 1.0/test/pipeline.test.js\" && node \"end-to-end pipeline ver 1.0/test/server.test.js\""
+  },
+  "keywords": [
+    "traditional-chinese",
+    "zh-tw",
+    "ai-safety",
+    "llm-guardrails",
+    "customer-support",
+    "privacy",
+    "llm",
+    "human-in-the-loop",
+    "sme",
+    "nodejs"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
