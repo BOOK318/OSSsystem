@@ -16,8 +16,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run tests
+      - name: Run tests (zero dependencies, no install needed)
         run: npm test
+
+  guardrails:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: PR secret/PII scan + risk classification
+        run: node examples/github-action-pr-review/run-guardrails.mjs

@@ -1,12 +1,16 @@
 # Chinese-Language Customer Support Guardrails
 
-[![CI](https://github.com/OWNER/chinese-support-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/chinese-support-guardrails/actions/workflows/ci.yml)
+[![CI](https://github.com/BOOK318/OSSsystem/actions/workflows/ci.yml/badge.svg)](https://github.com/BOOK318/OSSsystem/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 
-Privacy-first Traditional Chinese / English AI customer-support safety framework for SMEs.
+Privacy-first Traditional Chinese / English AI safety framework for LLM-assisted workflows.
 
-This repo provides a local, dependency-light reference workflow for building AI-assisted customer-support replies without sending raw private customer messages directly to an LLM. It combines deterministic privacy filtering, approved-knowledge grounding, business-rule checks, model routing, safety review, and staff handoff before any AI-generated text can reach a customer.
+**The problem:** most LLM integrations send raw user data straight to the model and trust the output. That leaks PII, invents answers, and lets the model do things it shouldn't — especially dangerous in non-English, mixed-script environments where existing tooling is thin.
+
+**This repo's approach:** deterministic rules run *in front of* every LLM call. Private data is filtered before the model sees it, replies must quote approved knowledge, and risky actions (auto-send, auto-merge, publish) require a human. Everything is plain Node.js with zero production dependencies and 2,000+ assertions — you can fork it, run `npm test`, and have passing guardrails in 30 seconds with no API key.
+
+The patterns work for **customer support** (the original use case) and for **OSS maintainer automation** (PR review, issue triage, release safety). See the [maintainer automation section](#oss-maintainer-automation-use-cases) below.
 
 ## Current status
 
@@ -94,6 +98,20 @@ something risky on its own.
 | 12 | `staff inbox ver 1.0` | In-memory review / handoff queue. |
 | 13 | `end-to-end pipeline ver 1.0` | Orchestrates the whole local workflow. |
 | 14 | `conversation context ver 1.0` | Shared deterministic stitching for fragmented booking follow-ups before the pipeline. |
+
+## Quick start (30 seconds, no API key)
+
+```bash
+git clone https://github.com/BOOK318/OSSsystem.git
+cd OSSsystem
+npm test           # 36 test files, 2,000+ assertions, zero install
+node examples/quick-demo.js   # runs the full pipeline with fake data
+```
+
+The demo drives five messages through the entire guardrail pipeline — privacy
+filtering, intent classification, business rules, safety checks, and staff
+handoff — using only the mock backend and a stubbed LLM adapter. No network, no
+API key, no `npm install`.
 
 ## Local run
 

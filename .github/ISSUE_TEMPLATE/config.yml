@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/OWNER/chinese-support-guardrails/security/advisories/new
+    url: https://github.com/BOOK318/OSSsystem/security/advisories/new
     about: Please report security issues privately. Do not open a public issue with exploit details, secrets, or real data. See SECURITY.md.
   - name: Good first issues
-    url: https://github.com/OWNER/chinese-support-guardrails/blob/main/docs/GOOD_FIRST_ISSUES.md
+    url: https://github.com/BOOK318/OSSsystem/blob/main/docs/GOOD_FIRST_ISSUES.md
     about: New here? Start with one of these small, self-contained tasks.
