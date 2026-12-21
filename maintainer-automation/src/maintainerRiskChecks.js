@@ -50,6 +50,14 @@ const SECRET_PATTERNS = Object.freeze([
   { pattern: /AKIA[0-9A-Z]{16}/, label: "aws_access_key_id" },
   { pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, label: "private_key_block" },
   { pattern: /xox[baprs]-[A-Za-z0-9-]{10,}/, label: "slack_token" },
+  // 40-char secret directly assigned to an AWS secret-key name, or following an access key ID.
+  { pattern: /aws_?secret_?(?:access_?)?key["']?\s*[:=]\s*["']?[A-Za-z0-9\/+=]{40}(?![A-Za-z0-9\/+=])/i, label: "aws_secret_access_key" },
+  { pattern: /AKIA[0-9A-Z]{16}["',;\s:=]+[A-Za-z0-9\/+=]{40}(?![A-Za-z0-9\/+=])/, label: "aws_secret_access_key" },
+  // GCP service-account key file: the JSON type marker plus an embedded private key.
+  { pattern: /"type"\s*:\s*"service_account"[\s\S]{0,2000}?"private_key"\s*:/, label: "gcp_service_account_key" },
+  { pattern: /"private_key"\s*:\s*"-----BEGIN[\s\S]{0,4000}?"type"\s*:\s*"service_account"/, label: "gcp_service_account_key" },
+  // Generic JWT: three base64url segments, header and payload both starting with "eyJ".
+  { pattern: /\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/, label: "jwt_token" },
   { pattern: /(?:authorization|bearer)\s*[:=]\s*['"]?[A-Za-z0-9._-]{20,}/i, label: "authorization_header" }
 ]);
 
