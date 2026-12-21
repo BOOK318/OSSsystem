@@ -117,6 +117,40 @@ check("null/undefined text is treated as clean empty", () => {
   assert.equal(scanForSecretsAndPii(undefined).clean, true);
 });
 
+check("aws secret access key assignment is flagged", () => {
+  const r = scanForSecretsAndPii("aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY");
+  assert.ok(r.findings.some((f) => f.type === "secret" && f.label === "aws_secret_access_key"));
+});
+
+check("aws secret following an access key id is flagged", () => {
+  const r = scanForSecretsAndPii("AKIAABCDEFGHIJKLMNOP,wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY");
+  assert.ok(r.findings.some((f) => f.label === "aws_secret_access_key"));
+});
+
+check("a bare 40-char string is not flagged as an aws secret", () => {
+  const r = scanForSecretsAndPii("commit 0123456789abcdef0123456789abcdef01234567");
+  assert.ok(!r.findings.some((f) => f.label === "aws_secret_access_key"));
+});
+
+check("gcp service account key json is flagged", () => {
+  const r = scanForSecretsAndPii('{"type": "service_account", "project_id": "demo", "private_key": "x"}');
+  assert.ok(r.findings.some((f) => f.label === "gcp_service_account_key"));
+});
+
+check("a json file with other type is not flagged as gcp key", () => {
+  const r = scanForSecretsAndPii('{"type": "user", "name": "demo"}');
+  assert.ok(!r.findings.some((f) => f.label === "gcp_service_account_key"));
+});
+
+check("jwt token is flagged", () => {
+  const r = scanForSecretsAndPii("token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJlMTIz");
+  assert.ok(r.findings.some((f) => f.label === "jwt_token"));
+});
+
+check("plain dotted version string is not a jwt", () => {
+  const r = scanForSecretsAndPii("release 1.2.3 and eyJ.partial");
+  assert.ok(!r.findings.some((f) => f.label === "jwt_token"));
+});
 // --- evaluateAutomation ---
 
 check("posting a review comment on a low-risk PR auto-allows", () => {
